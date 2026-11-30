@@ -1,3 +1,5 @@
+export const CATEGORIAS = ['Idiomas', 'Artes del espectáculo', 'Artes visuales', 'Música', 'Audiovisual', 'Desarrollo Personal', 'Tecnologías', 'Diseño', 'Cultura General']
+
 export type Espacio = {
   id: number
   nombre: string

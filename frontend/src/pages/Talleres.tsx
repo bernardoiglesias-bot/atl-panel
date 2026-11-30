@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, DIAS } from '../api'
+import { CATEGORIAS } from '../tipos'
 import type { Espacio, Taller } from '../tipos'
 
 const ESTADOS = ['Con cupo', 'Lleno', 'Cerrado', 'Nuevo', 'No se da', 'Sin dato']
@@ -56,6 +57,12 @@ function Detalle({ id, espacios, onCerrar, onGuardado }: { id: number; espacios:
             {editando ? (
               <div className="grid sm:grid-cols-2 gap-3">
                 <input className="campo sm:col-span-2" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} />
+                <select className="campo" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })}>
+                  <option value="">Sin categoría</option>
+                  {CATEGORIAS.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
                 <select className="campo" value={form.dia} onChange={(e) => setForm({ ...form, dia: Number(e.target.value) })}>
                   {DIAS.slice(0, 6).map((d, i) => (
                     <option key={d} value={i}>{d}</option>

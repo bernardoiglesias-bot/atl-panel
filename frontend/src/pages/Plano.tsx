@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
+import { CATEGORIAS } from '../tipos'
 import type { Espacio, Taller } from '../tipos'
 
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
@@ -119,6 +120,7 @@ function Fijo({ area, texto, vertical = false, pasto = false }: { area: string; 
 }
 
 type Form = {
+  area: string
   nombre: string
   docente_texto: string
   dia: number
@@ -151,7 +153,6 @@ function Formulario2027({
     const body = {
       ...f,
       periodo: PERIODO_2027,
-      area: taller?.area ?? '',
       turno: minutos(f.desde) < 13 * 60 ? 'Mañana' : 'Tarde',
       docente_id: taller?.docente_id ?? null,
       cupo_max: taller?.cupo_max ?? null,
@@ -178,6 +179,12 @@ function Formulario2027({
         <h3 className="font-semibold text-marca-800">{taller ? 'Editar taller 2027' : 'Nuevo taller 2027'}</h3>
         <input className="campo" placeholder="Nombre del taller" required value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} />
         <input className="campo" placeholder="Docente" value={f.docente_texto} onChange={(e) => setF({ ...f, docente_texto: e.target.value })} />
+        <select className="campo" value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })}>
+                  <option value="">Sin categoría</option>
+                  {CATEGORIAS.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
         <div className="grid grid-cols-3 gap-3">
           <select className="campo" value={f.dia} onChange={(e) => setF({ ...f, dia: Number(e.target.value) })}>
             {DIAS.map((d, i) => (
@@ -276,6 +283,7 @@ export default function Plano() {
       taller: t,
       inicial: {
         nombre: t.nombre,
+        area: t.area ?? '',
         docente_texto: t.docente || t.docente_texto,
         dia: t.dia,
         desde: t.desde,
@@ -291,7 +299,7 @@ export default function Plano() {
     const esp = espacios.find((e) => e.nombre === `Aula ${aula}`)
     setForm({
       taller: null,
-      inicial: { nombre: '', docente_texto: '', dia, desde, hasta, espacio_id: esp?.id ?? null, estado: 'Tentativo', observacion: '' },
+      inicial: { nombre: '', area: '', docente_texto: '', dia, desde, hasta, espacio_id: esp?.id ?? null, estado: 'Tentativo', observacion: '' },
     })
   }
 
