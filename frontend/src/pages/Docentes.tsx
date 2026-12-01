@@ -20,7 +20,7 @@ const CAMPOS: [keyof FormDocente, string, boolean][] = [
 type FormDocente = Omit<Docente, 'id' | 'talleres'>
 const VACIO: FormDocente = {
   nombre: '', dni: '', email: '', celular: '', nacimiento: '', facturacion: '',
-  necesidades: '', maquinaria: '', sugerencias: '', cupo_min: '', cupo_max: '',
+  necesidades: '', maquinaria: '', sugerencias: '', cupo_min: '', cupo_max: '', activo: true,
 }
 
 function FormularioDocente({ docente, onCerrar, onGuardado }: { docente: Docente | null; onCerrar: () => void; onGuardado: () => void }) {
@@ -47,13 +47,17 @@ function FormularioDocente({ docente, onCerrar, onGuardado }: { docente: Docente
             <label key={k} className={`text-sm ${largo ? 'sm:col-span-2' : ''}`}>
               <span className="text-slate-500">{etiqueta}</span>
               {largo ? (
-                <textarea className="campo mt-1" rows={2} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+                <textarea className="campo mt-1" rows={2} value={f[k] as string} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
               ) : (
-                <input className="campo mt-1" value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+                <input className="campo mt-1" value={f[k] as string} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
               )}
             </label>
           ))}
         </div>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={!f.activo} onChange={(e) => setF({ ...f, activo: !e.target.checked })} />
+          Docente de baja (no da talleres en 2027)
+        </label>
         <div className="flex justify-end gap-2">
           <button className="boton-suave" onClick={onCerrar}>Cancelar</button>
           <button className="boton" disabled={guardando || !f.nombre.trim()} onClick={guardar}>Guardar</button>
@@ -79,7 +83,10 @@ export default function Docentes() {
   }, [])
 
   const lista = useMemo(
-    () => docentes.filter((d) => !q || d.nombre.toLowerCase().includes(q.toLowerCase())),
+    () =>
+      docentes
+        .filter((d) => !q || d.nombre.toLowerCase().includes(q.toLowerCase()))
+        .sort((a, b) => Number(b.activo) - Number(a.activo) || a.nombre.localeCompare(b.nombre)),
     [docentes, q],
   )
 
@@ -87,7 +94,9 @@ export default function Docentes() {
     <div className="space-y-4">
       <div className="tarjeta p-4 flex flex-wrap gap-3 items-center">
         <input className="campo flex-1 min-w-[12rem]" placeholder="Buscar docente" value={q} onChange={(e) => setQ(e.target.value)} />
-        <span className="text-sm text-slate-500">{lista.length} docentes</span>
+        <span className="text-sm text-slate-500">
+          {lista.filter((d) => d.activo).length} docentes · {lista.filter((d) => !d.activo).length} de baja
+        </span>
         <button className="boton" onClick={() => setEditando('nuevo')}>+ Nuevo docente</button>
       </div>
       {editando !== null && (
@@ -100,18 +109,21 @@ export default function Docentes() {
 
       <div className="grid md:grid-cols-2 gap-3">
         {lista.map((d) => (
-          <div key={d.id} className="tarjeta p-4">
+          <div key={d.id} className={`tarjeta p-4 ${d.activo ? '' : 'opacity-70'}`}>
             <button className="w-full text-left" onClick={() => setAbierto(abierto === d.id ? null : d.id)}>
-              <p className="font-medium text-marca-800">{d.nombre}</p>
+              <p className="font-medium text-marca-800 flex items-center gap-2">
+                {d.nombre}
+                {!d.activo && <span className="rounded bg-rose-100 px-1.5 text-xs font-normal text-rose-700">De baja</span>}
+              </p>
               <p className="text-sm text-slate-500">
-                {d.talleres.filter((t) => t.activo).length} taller{d.talleres.filter((t) => t.activo).length === 1 ? '' : 'es'} · {d.email || 'sin mail'}
+                {d.talleres.filter((t) => t.activo && t.periodo === '2027').length} taller{d.talleres.filter((t) => t.activo && t.periodo === '2027').length === 1 ? '' : 'es'} en 2027 · {d.email || 'sin mail'}
               </p>
             </button>
             <ul className="mt-2 text-sm text-slate-600 space-y-0.5">
               {d.talleres.map((t) => (
                 <li key={t.id} className={`flex gap-2 ${t.activo ? '' : 'text-slate-400 line-through'}`}>
-                  <span className="w-32 shrink-0 text-slate-400">
-                    {t.dia_nombre} {t.desde}
+                  <span className="w-40 shrink-0 text-slate-400">
+                    {t.periodo === '2027' ? '2027' : '2026'} · {t.dia_nombre} {t.desde}
                   </span>
                   <span className="flex-1 truncate">{t.nombre}</span>
                   {!t.activo && (

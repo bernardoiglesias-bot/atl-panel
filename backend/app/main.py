@@ -626,6 +626,7 @@ class DocenteIn(BaseModel):
     sugerencias: str = ""
     cupo_min: str = ""
     cupo_max: str = ""
+    activo: bool = True
 
 
 @app.get("/api/docentes")
@@ -635,9 +636,13 @@ def listar_docentes(db: Session = Depends(get_db), _: str = Depends(usuario)):
         "id": d.id, "nombre": d.nombre, "dni": d.dni, "email": d.email, "celular": d.celular,
         "nacimiento": d.nacimiento, "facturacion": d.facturacion, "necesidades": d.necesidades,
         "maquinaria": d.maquinaria, "sugerencias": d.sugerencias, "cupo_min": d.cupo_min, "cupo_max": d.cupo_max,
+        "activo": d.activo,
         "talleres": [{"id": t.id, "nombre": t.nombre, "dia_nombre": DIAS[t.dia], "desde": t.desde, "hasta": t.hasta, "activo": t.activo,
-                      "espacio": t.espacio.nombre if t.espacio else ""} for t in
-                     sorted((t for t in d.talleres if t.periodo == PERIODO_ACTUAL), key=lambda t: (t.dia, t.desde))],
+                      "periodo": t.periodo, "espacio": t.espacio.nombre if t.espacio else ""} for t in
+                     sorted((t for t in d.talleres
+                             if t.periodo in (PERIODO_ACTUAL, PERIODO_2027)
+                             and (t.periodo != PERIODO_2027 or t.estado != "No sigue")),
+                            key=lambda t: (t.periodo, t.dia, t.desde))],
     } for d in docentes]
 
 

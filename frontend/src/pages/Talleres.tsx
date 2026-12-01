@@ -25,7 +25,7 @@ function Detalle({ id, espacios, onCerrar, onGuardado }: { id: number; espacios:
       setForm({
         nombre: d.nombre, area: d.area, dia: d.dia, desde: d.desde, hasta: d.hasta, turno: d.turno,
         espacio_id: d.espacio_id, docente_id: d.docente_id, docente_texto: d.docente_texto, estado: d.estado,
-        cupo_max: d.cupo_max, observacion: d.observacion, difusion: d.difusion, activo: d.activo,
+        cupo_max: d.cupo_max, observacion: d.observacion, difusion: d.difusion, activo: d.activo, periodo: d.periodo,
       })
     })
   }, [id])
@@ -144,16 +144,17 @@ export default function Talleres() {
   const [q, setQ] = useState('')
   const [dia, setDia] = useState<number | ''>('')
   const [abierto, setAbierto] = useState<number | null>(null)
+  const [periodo, setPeriodo] = useState<'2027' | '1C2026'>('2027')
 
   async function cargar() {
-    const [t, e] = await Promise.all([api<Taller[]>('/api/talleres'), api<Espacio[]>('/api/espacios')])
+    const [t, e] = await Promise.all([api<Taller[]>(`/api/talleres?periodo=${periodo}`), api<Espacio[]>('/api/espacios')])
     setTalleres(t)
     setEspacios(e)
   }
 
   useEffect(() => {
     cargar()
-  }, [])
+  }, [periodo])
 
   const lista = useMemo(
     () =>
@@ -177,7 +178,16 @@ export default function Talleres() {
             <option key={d} value={i}>{d}</option>
           ))}
         </select>
-        <span className="text-sm text-slate-500">{lista.length} talleres</span>
+        <div className="flex rounded-lg border border-slate-200 overflow-hidden text-sm">
+          {(['2027', '1C2026'] as const).map((p) => (
+            <button key={p} className={`px-3 py-1.5 ${periodo === p ? 'bg-marca-700 text-white' : 'bg-white text-slate-600'}`} onClick={() => setPeriodo(p)}>
+              {p === '2027' ? '2027' : '2026'}
+            </button>
+          ))}
+        </div>
+        <span className="text-sm text-slate-500">
+          {lista.length} talleres · {lista.filter((t) => !t.activo).length} dados de baja
+        </span>
       </div>
 
       <div className="tarjeta overflow-hidden">
@@ -194,8 +204,11 @@ export default function Talleres() {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {lista.map((t) => (
-              <tr key={t.id} className="hover:bg-slate-50 cursor-pointer" onClick={() => setAbierto(t.id)}>
-                <td className="px-3 py-2">{t.nombre}</td>
+              <tr key={t.id} className={`hover:bg-slate-50 cursor-pointer ${t.activo ? '' : 'text-slate-400'}`} onClick={() => setAbierto(t.id)}>
+                <td className="px-3 py-2">
+                  <span className={t.activo ? '' : 'line-through'}>{t.nombre}</span>
+                  {!t.activo && <span className="ml-2 rounded bg-slate-100 px-1.5 text-xs text-slate-500">Dado de baja</span>}
+                </td>
                 <td className="px-3 py-2 text-slate-500 hidden sm:table-cell">{t.docente}</td>
                 <td className="px-3 py-2 whitespace-nowrap text-slate-600">
                   {t.dia_nombre} {t.desde}

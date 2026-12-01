@@ -95,7 +95,8 @@ export type Docente = {
   sugerencias: string
   cupo_min: string
   cupo_max: string
-  talleres: { id: number; nombre: string; dia_nombre: string; desde: string; hasta: string; espacio: string; activo: boolean }[]
+  activo: boolean
+  talleres: { id: number; nombre: string; dia_nombre: string; desde: string; hasta: string; espacio: string; activo: boolean; periodo: string }[]
 }
 
 export type Tarea = {

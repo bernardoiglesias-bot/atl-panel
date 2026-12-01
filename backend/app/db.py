@@ -20,6 +20,9 @@ def init_db() -> None:
     if "rol" not in columnas:
         with engine.begin() as con:
             con.execute(text("ALTER TABLE usuario ADD COLUMN rol VARCHAR(20) NOT NULL DEFAULT 'coordinacion'"))
+    if "activo" not in {c["name"] for c in inspect(engine).get_columns("docente")}:
+        with engine.begin() as con:
+            con.execute(text("ALTER TABLE docente ADD COLUMN activo BOOLEAN NOT NULL DEFAULT 1"))
 
 
 def get_db() -> Iterator[Session]:

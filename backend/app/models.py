@@ -64,6 +64,7 @@ class Docente(Base):
     sugerencias: Mapped[str] = mapped_column(Text, default="")
     cupo_min: Mapped[str] = mapped_column(String(20), default="")
     cupo_max: Mapped[str] = mapped_column(String(20), default="")
+    activo: Mapped[bool] = mapped_column(Boolean, default=True)
 
     talleres: Mapped[list[Taller]] = relationship(back_populates="docente")
 
