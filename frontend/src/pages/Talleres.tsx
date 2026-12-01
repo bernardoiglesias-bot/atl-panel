@@ -143,6 +143,10 @@ export default function Talleres() {
   const [espacios, setEspacios] = useState<Espacio[]>([])
   const [q, setQ] = useState('')
   const [dia, setDia] = useState<number | ''>('')
+  const [fCat, setFCat] = useState('')
+  const [fDoc, setFDoc] = useState('')
+  const [fAula, setFAula] = useState('')
+  const [fEstado, setFEstado] = useState('')
   const [abierto, setAbierto] = useState<number | null>(null)
   const [periodo, setPeriodo] = useState<'2027' | '1C2026'>('2027')
 
@@ -161,12 +165,17 @@ export default function Talleres() {
       talleres.filter(
         (t) =>
           (dia === '' || t.dia === dia) &&
+          (!fCat || (t.area || 'Sin categoría') === fCat) &&
+          (!fDoc || (t.docente || '') === fDoc) &&
+          (!fAula || (t.espacio?.nombre || '') === fAula) &&
+          (!fEstado || t.estado === fEstado) &&
           (!q ||
             t.nombre.toLowerCase().includes(q.toLowerCase()) ||
             (t.docente || '').toLowerCase().includes(q.toLowerCase())),
       ),
-    [talleres, q, dia],
+    [talleres, q, dia, fCat, fDoc, fAula, fEstado],
   )
+  const opciones = (f: (t: Taller) => string) => Array.from(new Set(talleres.map(f).filter(Boolean))).sort()
 
   return (
     <div className="space-y-4">
@@ -178,6 +187,25 @@ export default function Talleres() {
             <option key={d} value={i}>{d}</option>
           ))}
         </select>
+        <select className="campo w-auto" value={fCat} onChange={(e) => setFCat(e.target.value)}>
+          <option value="">Todas las categorías</option>
+          {opciones((t) => t.area || 'Sin categoría').map((o) => <option key={o}>{o}</option>)}
+        </select>
+        <select className="campo w-auto" value={fDoc} onChange={(e) => setFDoc(e.target.value)}>
+          <option value="">Todos los docentes</option>
+          {opciones((t) => t.docente || '').map((o) => <option key={o}>{o}</option>)}
+        </select>
+        <select className="campo w-auto" value={fAula} onChange={(e) => setFAula(e.target.value)}>
+          <option value="">Todas las aulas</option>
+          {opciones((t) => t.espacio?.nombre || '').map((o) => <option key={o}>{o}</option>)}
+        </select>
+        <select className="campo w-auto" value={fEstado} onChange={(e) => setFEstado(e.target.value)}>
+          <option value="">Todos los estados</option>
+          {opciones((t) => t.estado).map((o) => <option key={o}>{o}</option>)}
+        </select>
+        {(fCat || fDoc || fAula || fEstado || q || dia !== '') && (
+          <button className="boton-suave" onClick={() => { setFCat(''); setFDoc(''); setFAula(''); setFEstado(''); setQ(''); setDia('') }}>Limpiar filtros</button>
+        )}
         <div className="flex rounded-lg border border-slate-200 overflow-hidden text-sm">
           {(['2027', '1C2026'] as const).map((p) => (
             <button key={p} className={`px-3 py-1.5 ${periodo === p ? 'bg-marca-700 text-white' : 'bg-white text-slate-600'}`} onClick={() => setPeriodo(p)}>
@@ -195,6 +223,7 @@ export default function Talleres() {
           <thead className="bg-slate-50 text-slate-600">
             <tr>
               <th className="text-left px-3 py-2 font-medium">Taller</th>
+              <th className="text-left px-3 py-2 font-medium hidden lg:table-cell">Categoría</th>
               <th className="text-left px-3 py-2 font-medium hidden sm:table-cell">Docente</th>
               <th className="text-left px-3 py-2 font-medium">Día y hora</th>
               <th className="text-left px-3 py-2 font-medium hidden sm:table-cell">Aula</th>
@@ -209,6 +238,7 @@ export default function Talleres() {
                   <span className={t.activo ? '' : 'line-through'}>{t.nombre}</span>
                   {!t.activo && <span className="ml-2 rounded bg-slate-100 px-1.5 text-xs text-slate-500">Dado de baja</span>}
                 </td>
+                <td className="px-3 py-2 text-slate-500 hidden lg:table-cell">{t.area || '—'}</td>
                 <td className="px-3 py-2 text-slate-500 hidden sm:table-cell">{t.docente}</td>
                 <td className="px-3 py-2 whitespace-nowrap text-slate-600">
                   {t.dia_nombre} {t.desde}
